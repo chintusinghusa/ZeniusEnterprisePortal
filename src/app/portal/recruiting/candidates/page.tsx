@@ -3,6 +3,7 @@ import type { Route } from "next";
 
 import { AccessDenied } from "@/components/access-denied";
 import { SectionCard } from "@/components/cards";
+import { RecruitingDraftForm } from "@/components/recruiting-draft-form";
 import { hasSupabaseConfig, hasSupabaseServiceRole } from "@/config/env";
 import { getFeatureGovernanceState } from "@/features/platform/governance";
 import { roleLabels } from "@/features/rbac/permissions";
@@ -76,7 +77,10 @@ export default async function RecruitingCandidatesPage() {
         title="Add candidate"
         description="This keeps candidate database creation in its own route and preserves the ATS overview for decision-making."
       >
-        <form action={createRecruitingCandidateAction} className="stack-form">
+        <RecruitingDraftForm
+          action={createRecruitingCandidateAction}
+          draftKey="recruiting:candidates:create"
+        >
           <label className="field">
             <span>Full name</span>
             <input name="fullName" type="text" placeholder="Taylor Brooks" required />
@@ -124,7 +128,7 @@ export default async function RecruitingCandidatesPage() {
           <button type="submit" className="button" disabled={!canWrite}>
             {canWrite ? "Save Candidate" : "Candidates Manage Role + Supabase Service Role Required"}
           </button>
-        </form>
+        </RecruitingDraftForm>
       </SectionCard>
     </div>
   );

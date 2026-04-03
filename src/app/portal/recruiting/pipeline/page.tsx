@@ -1,5 +1,6 @@
 import { AccessDenied } from "@/components/access-denied";
 import { SectionCard } from "@/components/cards";
+import { RecruitingDraftForm } from "@/components/recruiting-draft-form";
 import { hasSupabaseConfig, hasSupabaseServiceRole } from "@/config/env";
 import { getFeatureGovernanceState } from "@/features/platform/governance";
 import { roleLabels } from "@/features/rbac/permissions";
@@ -91,7 +92,10 @@ export default async function RecruitingPipelinePage() {
         title="Add to pipeline"
         description="Create candidate-to-job pipeline entries from the dedicated workflow route."
       >
-        <form action={createRecruitingApplicationAction} className="stack-form">
+        <RecruitingDraftForm
+          action={createRecruitingApplicationAction}
+          draftKey="recruiting:pipeline:create-application"
+        >
           <label className="field">
             <span>Job requisition</span>
             <select name="requisitionId" defaultValue="">
@@ -133,14 +137,17 @@ export default async function RecruitingPipelinePage() {
           <button type="submit" className="button" disabled={!canWrite}>
             {canWrite ? "Save Application" : "Pipeline Manage Role + Supabase Service Role Required"}
           </button>
-        </form>
+        </RecruitingDraftForm>
       </SectionCard>
 
       <SectionCard
         title="Interview feedback"
         description="Optional feedback capture keeps interviewer perspective in the ATS without requiring a full scheduling product."
       >
-        <form action={createRecruitingInterviewFeedbackAction} className="stack-form">
+        <RecruitingDraftForm
+          action={createRecruitingInterviewFeedbackAction}
+          draftKey="recruiting:pipeline:interview-feedback"
+        >
           <label className="field">
             <span>Application</span>
             <select name="applicationId" defaultValue="">
@@ -177,7 +184,7 @@ export default async function RecruitingPipelinePage() {
           <button type="submit" className="button" disabled={!canWrite}>
             {canWrite ? "Save Feedback" : "Pipeline Manage Role + Supabase Service Role Required"}
           </button>
-        </form>
+        </RecruitingDraftForm>
       </SectionCard>
     </div>
   );

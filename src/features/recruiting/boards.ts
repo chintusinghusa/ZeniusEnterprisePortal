@@ -1,7 +1,12 @@
 export {
+  acknowledgeRecruitingBoardWarnings,
   createRecruitingJobBoardPosting,
+  getRecruitingBoardAutomationData,
   getRecruitingBoardActivityFeed,
   getRecruitingBoardInsights,
+  ingestRecruitingJobBoardApplicants,
   publishRecruitingJobToBoards,
-  recruitingBoardProviders
+  refreshRecruitingJobBoardStatus,
+  recruitingBoardProviders,
+  retryRecruitingBoardSyncRun
 } from "./data";

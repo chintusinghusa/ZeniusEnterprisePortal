@@ -14,8 +14,8 @@ export function getMicrosoftGraphSummary(): MicrosoftGraphSummary {
     mailEnabled: Boolean(emailCalendarFeature && graphConnector),
     calendarEnabled: Boolean(emailCalendarFeature && graphConnector),
     nextSteps: [
-      "Request delegated Graph scopes for Mail.Read and Calendars.Read",
-      "Add server actions for inbox and agenda retrieval",
+      "Request delegated Graph scopes for Mail.Read, Mail.Send, and Calendars.Read",
+      "Add server actions for inbox, agenda retrieval, and controlled mail send",
       "Persist user-specific preferences in Supabase"
     ]
   };

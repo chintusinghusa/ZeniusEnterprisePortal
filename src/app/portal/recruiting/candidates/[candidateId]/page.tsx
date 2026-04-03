@@ -3,6 +3,7 @@ import type { Route } from "next";
 
 import { AccessDenied } from "@/components/access-denied";
 import { MetricCard, SectionCard } from "@/components/cards";
+import { RecruitingDraftForm } from "@/components/recruiting-draft-form";
 import {
   hasSupabaseConfig,
   hasSupabaseServiceRole
@@ -196,7 +197,10 @@ export default async function CandidateDetailPage({
           title="Update candidate record"
           description="Resume metadata, ownership, and candidate status now live on the profile."
         >
-          <form action={updateRecruitingCandidateAction} className="stack-form">
+          <RecruitingDraftForm
+            action={updateRecruitingCandidateAction}
+            draftKey={`recruiting:candidates:edit:${candidate.id}`}
+          >
             <input type="hidden" name="candidateId" value={candidate.id} />
             <input type="hidden" name="returnTo" value={returnTo} />
             <label className="field">
@@ -264,7 +268,7 @@ export default async function CandidateDetailPage({
                 ? "Update Candidate"
                 : "Candidates Manage Role + Supabase Service Role Required"}
             </button>
-          </form>
+          </RecruitingDraftForm>
         </SectionCard>
 
         <SectionCard
@@ -281,7 +285,11 @@ export default async function CandidateDetailPage({
                     Submission ready: {application.submissionReady ? " Yes" : " No"}
                   </span>
                 </div>
-                <form action={updateRecruitingApplicationStageAction} className="stack-form compact-form">
+                <RecruitingDraftForm
+                  action={updateRecruitingApplicationStageAction}
+                  className="compact-form"
+                  draftKey={`recruiting:pipeline:stage:${application.id}`}
+                >
                   <input type="hidden" name="applicationId" value={application.id} />
                   <input type="hidden" name="returnTo" value={returnTo} />
                   <div className="detail-grid">
@@ -322,7 +330,7 @@ export default async function CandidateDetailPage({
                       ? "Update Stage"
                       : "Pipeline Manage Role + Supabase Service Role Required"}
                   </button>
-                </form>
+                </RecruitingDraftForm>
               </article>
             ))}
           </div>
@@ -332,7 +340,10 @@ export default async function CandidateDetailPage({
           title="Interview feedback"
           description="Optional interviewer feedback is now captured directly in the candidate profile."
         >
-          <form action={createRecruitingInterviewFeedbackAction} className="stack-form">
+          <RecruitingDraftForm
+            action={createRecruitingInterviewFeedbackAction}
+            draftKey={`recruiting:pipeline:feedback:${candidate.id}`}
+          >
             <input type="hidden" name="returnTo" value={returnTo} />
             <label className="field">
               <span>Application</span>
@@ -373,7 +384,7 @@ export default async function CandidateDetailPage({
                 ? "Save Feedback"
                 : "Pipeline Manage Role + Supabase Service Role Required"}
             </button>
-          </form>
+          </RecruitingDraftForm>
           <div className="list-stack">
             {feedback.length > 0 ? (
               feedback.map((entry) => (
@@ -400,7 +411,10 @@ export default async function CandidateDetailPage({
           title="Recruiter notes"
           description="Private collaboration notes for handoffs, risk flags, and interview context."
         >
-          <form action={createRecruitingCandidateNoteAction} className="stack-form">
+          <RecruitingDraftForm
+            action={createRecruitingCandidateNoteAction}
+            draftKey={`recruiting:candidates:notes:${candidate.id}`}
+          >
             <input type="hidden" name="candidateId" value={candidate.id} />
             <input type="hidden" name="returnTo" value={returnTo} />
             <label className="field">
@@ -425,7 +439,7 @@ export default async function CandidateDetailPage({
                 ? "Save Recruiter Note"
                 : "Recruiting Manage Role + Supabase Service Role Required"}
             </button>
-          </form>
+          </RecruitingDraftForm>
           <div className="list-stack">
             {candidateNotes.length > 0 ? (
               candidateNotes.map((note) => (

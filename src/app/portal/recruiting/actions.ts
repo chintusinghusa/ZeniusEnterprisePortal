@@ -5,6 +5,8 @@ import { redirect } from "next/navigation";
 
 import {
   archiveRecruitingJob,
+  acknowledgeRecruitingBoardWarnings,
+  approveRecruitingSubmission,
   createRecruitingApplication,
   createRecruitingCandidateNote,
   createRecruitingCandidate,
@@ -13,9 +15,17 @@ import {
   createRecruitingJobBoardPosting,
   createRecruitingJobNote,
   createRecruitingSubmission,
+  deliverRecruitingSubmission,
+  ingestRecruitingJobBoardApplicants,
   importRecruitingCandidatesCsv,
   importRecruitingJobsCsv,
   publishRecruitingJobToBoards,
+  refreshRecruitingJobBoardStatus,
+  retryRecruitingSubmissionDelivery,
+  requestRecruitingSubmissionApproval,
+  returnRecruitingSubmission,
+  retryRecruitingBoardSyncRun,
+  updateRecruitingSubmission,
   updateRecruitingApplicationStage,
   updateRecruitingCandidate,
   updateRecruitingJob
@@ -118,18 +128,62 @@ export async function createRecruitingJobBoardPostingAction(formData: FormData) 
 }
 
 export async function publishRecruitingJobBoardsAction(formData: FormData) {
+  const userContext = await getPortalUserContext();
   const result = await publishRecruitingJobToBoards({
     requisitionId: String(formData.get("requisitionId") ?? ""),
     providerKeys: formData
       .getAll("providerKeys")
       .map((value) => String(value))
-      .filter(Boolean)
+      .filter(Boolean),
+    actorEmail: userContext.email
   });
 
   redirectWithResult(result, String(formData.get("returnTo") ?? "/portal/recruiting"));
 }
 
+export async function refreshRecruitingBoardStatusAction(formData: FormData) {
+  const userContext = await getPortalUserContext();
+  const result = await refreshRecruitingJobBoardStatus({
+    requisitionId: String(formData.get("requisitionId") ?? ""),
+    providerKey: String(formData.get("providerKey") ?? ""),
+    actorEmail: userContext.email
+  });
+
+  redirectWithResult(result, String(formData.get("returnTo") ?? "/portal/recruiting/boards"));
+}
+
+export async function ingestRecruitingBoardApplicantsAction(formData: FormData) {
+  const userContext = await getPortalUserContext();
+  const result = await ingestRecruitingJobBoardApplicants({
+    requisitionId: String(formData.get("requisitionId") ?? ""),
+    providerKey: String(formData.get("providerKey") ?? ""),
+    actorEmail: userContext.email
+  });
+
+  redirectWithResult(result, String(formData.get("returnTo") ?? "/portal/recruiting/boards"));
+}
+
+export async function retryRecruitingBoardSyncRunAction(formData: FormData) {
+  const userContext = await getPortalUserContext();
+  const result = await retryRecruitingBoardSyncRun({
+    syncRunId: String(formData.get("syncRunId") ?? ""),
+    actorEmail: userContext.email
+  });
+
+  redirectWithResult(result, String(formData.get("returnTo") ?? "/portal/recruiting/boards"));
+}
+
+export async function acknowledgeRecruitingBoardWarningsAction(formData: FormData) {
+  const result = await acknowledgeRecruitingBoardWarnings({
+    requisitionId: String(formData.get("requisitionId") ?? ""),
+    providerKey: String(formData.get("providerKey") ?? "")
+  });
+
+  redirectWithResult(result, String(formData.get("returnTo") ?? "/portal/recruiting/boards"));
+}
+
 export async function createRecruitingSubmissionAction(formData: FormData) {
+  const userContext = await getPortalUserContext();
   const result = await createRecruitingSubmission({
     applicationId: String(formData.get("applicationId") ?? ""),
     submittedTo: String(formData.get("submittedTo") ?? ""),
@@ -137,10 +191,104 @@ export async function createRecruitingSubmissionAction(formData: FormData) {
     presetKey: String(formData.get("presetKey") ?? ""),
     status: String(formData.get("status") ?? ""),
     sentAt: String(formData.get("sentAt") ?? ""),
-    redactedFields: String(formData.get("redactedFields") ?? "")
+    redactedFields: String(formData.get("redactedFields") ?? ""),
+    summaryOverride: String(formData.get("summaryOverride") ?? ""),
+    recruiterNotes: String(formData.get("recruiterNotes") ?? ""),
+    deliveryRecipients: String(formData.get("deliveryRecipients") ?? ""),
+    recruiterOwnerName: userContext.displayName ?? userContext.email ?? "",
+    recruiterOwnerEmail: userContext.email ?? ""
   });
 
-  redirectWithResult(result, String(formData.get("returnTo") ?? "/portal/recruiting"));
+  if (result.ok && "submissionId" in result && result.submissionId) {
+    redirectWithResult(
+      result,
+      `/portal/recruiting/submissions/${result.submissionId}`
+    );
+  }
+
+  redirectWithResult(result, String(formData.get("returnTo") ?? "/portal/recruiting/submissions"));
+}
+
+export async function updateRecruitingSubmissionAction(formData: FormData) {
+  const userContext = await getPortalUserContext();
+  const result = await updateRecruitingSubmission({
+    submissionId: String(formData.get("submissionId") ?? ""),
+    applicationId: String(formData.get("applicationId") ?? ""),
+    submittedTo: String(formData.get("submittedTo") ?? ""),
+    templateName: String(formData.get("templateName") ?? ""),
+    presetKey: String(formData.get("presetKey") ?? ""),
+    status: String(formData.get("status") ?? ""),
+    sentAt: String(formData.get("sentAt") ?? ""),
+    redactedFields: String(formData.get("redactedFields") ?? ""),
+    summaryOverride: String(formData.get("summaryOverride") ?? ""),
+    recruiterNotes: String(formData.get("recruiterNotes") ?? ""),
+    deliveryRecipients: String(formData.get("deliveryRecipients") ?? ""),
+    recruiterOwnerName: userContext.displayName ?? userContext.email ?? "",
+    recruiterOwnerEmail: userContext.email ?? ""
+  });
+
+  redirectWithResult(
+    result,
+    String(formData.get("returnTo") ?? "/portal/recruiting/submissions")
+  );
+}
+
+export async function requestRecruitingSubmissionApprovalAction(formData: FormData) {
+  const result = await requestRecruitingSubmissionApproval({
+    submissionId: String(formData.get("submissionId") ?? "")
+  });
+
+  redirectWithResult(
+    result,
+    String(formData.get("returnTo") ?? "/portal/recruiting/submissions")
+  );
+}
+
+export async function approveRecruitingSubmissionAction(formData: FormData) {
+  const userContext = await getPortalUserContext();
+  const result = await approveRecruitingSubmission({
+    submissionId: String(formData.get("submissionId") ?? ""),
+    approverName: userContext.displayName ?? userContext.email ?? "",
+    approverEmail: userContext.email ?? "",
+    approvalNotes: String(formData.get("approvalNotes") ?? "")
+  });
+
+  redirectWithResult(
+    result,
+    String(formData.get("returnTo") ?? "/portal/recruiting/submissions")
+  );
+}
+
+export async function returnRecruitingSubmissionAction(formData: FormData) {
+  const userContext = await getPortalUserContext();
+  const result = await returnRecruitingSubmission({
+    submissionId: String(formData.get("submissionId") ?? ""),
+    approverName: userContext.displayName ?? userContext.email ?? "",
+    approverEmail: userContext.email ?? "",
+    returnReason: String(formData.get("returnReason") ?? "")
+  });
+
+  redirectWithResult(
+    result,
+    String(formData.get("returnTo") ?? "/portal/recruiting/submissions")
+  );
+}
+
+export async function deliverRecruitingSubmissionAction(formData: FormData) {
+  const userContext = await getPortalUserContext();
+  const result = await deliverRecruitingSubmission({
+    submissionId: String(formData.get("submissionId") ?? ""),
+    deliveryMode:
+      String(formData.get("deliveryMode") ?? "manual") === "graph" ? "graph" : "manual",
+    deliveryRecipients: String(formData.get("deliveryRecipients") ?? ""),
+    actorName: userContext.displayName ?? userContext.email ?? "",
+    actorEmail: userContext.email ?? ""
+  });
+
+  redirectWithResult(
+    result,
+    String(formData.get("returnTo") ?? "/portal/recruiting/submissions")
+  );
 }
 
 export async function createRecruitingCandidateNoteAction(formData: FormData) {
@@ -255,7 +403,10 @@ export async function importRecruitingJobsCsvAction(formData: FormData) {
     );
   }
 
-  const result = await importRecruitingJobsCsv(String(formData.get("csvText") ?? ""));
+  const result = await importRecruitingJobsCsv(
+    String(formData.get("csvText") ?? ""),
+    userContext.email
+  );
   redirectWithResult(result, String(formData.get("returnTo") ?? "/portal/recruiting/admin"));
 }
 
@@ -269,8 +420,25 @@ export async function importRecruitingCandidatesCsvAction(formData: FormData) {
     );
   }
 
-  const result = await importRecruitingCandidatesCsv(String(formData.get("csvText") ?? ""));
+  const result = await importRecruitingCandidatesCsv(
+    String(formData.get("csvText") ?? ""),
+    userContext.email
+  );
   redirectWithResult(result, String(formData.get("returnTo") ?? "/portal/recruiting/admin"));
+}
+
+export async function retryRecruitingSubmissionDeliveryAction(formData: FormData) {
+  const userContext = await getPortalUserContext();
+  const result = await retryRecruitingSubmissionDelivery({
+    submissionId: String(formData.get("submissionId") ?? ""),
+    actorName: userContext.displayName ?? userContext.email ?? "",
+    actorEmail: userContext.email ?? ""
+  });
+
+  redirectWithResult(
+    result,
+    String(formData.get("returnTo") ?? "/portal/recruiting/submissions")
+  );
 }
 
 export async function exportRecruitingCsvAction(formData: FormData) {

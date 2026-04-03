@@ -1,5 +1,6 @@
 import { AccessDenied } from "@/components/access-denied";
 import { MetricCard, SectionCard } from "@/components/cards";
+import { getEmailCalendarHealthSummary } from "@/features/email-calendar/data";
 import { getFeatureGovernanceState } from "@/features/platform/governance";
 import { roleLabels } from "@/features/rbac/permissions";
 import { getPortalUserContext } from "@/features/rbac/server";
@@ -34,10 +35,11 @@ function formatJsonValue(value: unknown) {
 export default async function AdminConsolePage({ searchParams }: AdminConsolePageProps) {
   const fallbackSearchParams: NonNullable<AdminConsolePageProps["searchParams"]> =
     Promise.resolve({});
-  const [userContext, dashboard, recruitingHealth, resolvedSearchParams] = await Promise.all([
+  const [userContext, dashboard, recruitingHealth, emailCalendarHealth, resolvedSearchParams] = await Promise.all([
     getPortalUserContext(),
     getPlatformAdminDashboardData(),
     getRecruitingHealthSummary(),
+    getEmailCalendarHealthSummary(),
     searchParams ?? fallbackSearchParams
   ]);
   const accessState = await getFeatureGovernanceState(userContext, "admin-console");
@@ -192,6 +194,23 @@ export default async function AdminConsolePage({ searchParams }: AdminConsolePag
         </SectionCard>
 
         <SectionCard
+          title="Microsoft 365 health"
+          description="Email & Calendar now reports live delegated Graph readiness back into the platform control plane."
+        >
+          <ul>
+            <li>Graph session status: {emailCalendarHealth.status}</li>
+            <li>{emailCalendarHealth.summary}</li>
+            <li>Workspace ready: {emailCalendarHealth.ready ? "Yes" : "No"}</li>
+            <li>Recent inbox items loaded: {emailCalendarHealth.mailCount}</li>
+            <li>Unread items: {emailCalendarHealth.unreadCount}</li>
+            <li>Upcoming agenda items: {emailCalendarHealth.eventCount}</li>
+            <li>
+              Missing prerequisites: {emailCalendarHealth.missing.length > 0 ? emailCalendarHealth.missing.join(", ") : "None"}
+            </li>
+          </ul>
+        </SectionCard>
+
+        <SectionCard
           title="ATS health"
           description="Recruiting now reports feature-specific operational posture back into the platform control plane."
         >
@@ -201,7 +220,18 @@ export default async function AdminConsolePage({ searchParams }: AdminConsolePag
             <li>ATS settings configured: {recruitingHealth.settingsConfigured ? "Yes" : "No"}</li>
             <li>Import/export ready: {recruitingHealth.importExportReady ? "Yes" : "No"}</li>
             <li>Stale postings: {recruitingHealth.stalePostingCount}</li>
+            <li>Open board issues: {recruitingHealth.unresolvedBoardIssueCount}</li>
             <li>Draft submissions: {recruitingHealth.draftSubmissionCount}</li>
+            <li>Approvals pending: {recruitingHealth.approvalsPendingCount}</li>
+            <li>Send failures: {recruitingHealth.sendFailuresCount}</li>
+            <li>Queued ATS operations: {recruitingHealth.queuedOperationCount}</li>
+            <li>Failed ATS operations: {recruitingHealth.failedOperationCount}</li>
+            <li>Import issues: {recruitingHealth.unresolvedImportIssueCount}</li>
+            <li>Provider backlog: {recruitingHealth.providerBacklogCount}</li>
+            <li>Graph delivery ready: {recruitingHealth.graphDeliveryReady ? "Yes" : "No"}</li>
+            <li>Draft persistence available: {recruitingHealth.draftPersistenceAvailable ? "Yes" : "No"}</li>
+            <li>Session configured: {recruitingHealth.sessionConfigured ? "Yes" : "No"}</li>
+            <li>Recovery enabled: {recruitingHealth.recoveryEnabled ? "Yes" : "No"}</li>
           </ul>
         </SectionCard>
 

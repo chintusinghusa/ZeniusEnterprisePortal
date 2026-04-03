@@ -3,6 +3,7 @@ import type { Route } from "next";
 
 import { AccessDenied } from "@/components/access-denied";
 import { SectionCard } from "@/components/cards";
+import { RecruitingDraftForm } from "@/components/recruiting-draft-form";
 import { hasSupabaseConfig, hasSupabaseServiceRole } from "@/config/env";
 import { getFeatureGovernanceState } from "@/features/platform/governance";
 import { roleLabels } from "@/features/rbac/permissions";
@@ -84,7 +85,7 @@ export default async function RecruitingJobsPage() {
         title="Create requisition"
         description="This keeps job creation focused here instead of mixing it into the ATS overview."
       >
-        <form action={createRecruitingJobAction} className="stack-form">
+        <RecruitingDraftForm action={createRecruitingJobAction} draftKey="recruiting:jobs:create">
           <label className="field">
             <span>Internal job ID</span>
             <input name="internalJobId" type="text" placeholder="ZEN-ATS-1042" />
@@ -130,7 +131,7 @@ export default async function RecruitingJobsPage() {
           <button type="submit" className="button" disabled={!canWrite}>
             {canWrite ? "Save Job" : "Jobs Manage Role + Supabase Service Role Required"}
           </button>
-        </form>
+        </RecruitingDraftForm>
       </SectionCard>
     </div>
   );

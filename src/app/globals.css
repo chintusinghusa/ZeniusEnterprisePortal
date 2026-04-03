@@ -347,6 +347,12 @@ button {
   flex-wrap: wrap;
 }
 
+.button-row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
 .checkbox-grid {
   display: grid;
   gap: 12px;
@@ -450,6 +456,11 @@ button {
   border: 1px solid var(--border);
   border-radius: 18px;
   background: rgba(255, 255, 255, 0.76);
+}
+
+.insight-card-warning {
+  border-color: rgba(217, 119, 6, 0.28);
+  background: rgba(255, 244, 228, 0.92);
 }
 
 .insight-card p {

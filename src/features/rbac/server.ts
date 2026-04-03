@@ -1,4 +1,4 @@
-import { env } from "@/config/env";
+import { env, hasMicrosoftAuthConfig } from "@/config/env";
 import { auth } from "@/lib/auth";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
@@ -16,8 +16,21 @@ function getDevelopmentRole(): PortalRole {
 }
 
 export async function getPortalUserContext(): Promise<PortalUserContext> {
-  const session = await auth();
   const fallbackRole = getDevelopmentRole();
+
+  // In local development we should not invoke Auth.js unless the Microsoft
+  // provider and signing secret are actually configured.
+  if (!hasMicrosoftAuthConfig()) {
+    return {
+      displayName: "Local User",
+      email: null,
+      role: fallbackRole,
+      capabilities: getCapabilitiesForRole(fallbackRole),
+      source: "development"
+    };
+  }
+
+  const session = await auth();
 
   if (!session?.user?.email) {
     return {
@@ -60,4 +73,3 @@ export async function getPortalUserContext(): Promise<PortalUserContext> {
     source: "session"
   };
 }
-

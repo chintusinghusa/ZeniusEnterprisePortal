@@ -14,6 +14,12 @@ const envSchema = z.object({
   VERCEL_TEAM_ID: z.string().min(1).optional(),
   GITHUB_TOKEN: z.string().min(1).optional(),
   GITHUB_REPOSITORY: z.string().min(1).optional(),
+  LINKEDIN_CLIENT_ID: z.string().min(1).optional(),
+  LINKEDIN_CLIENT_SECRET: z.string().min(1).optional(),
+  LINKEDIN_ORGANIZATION_ID: z.string().min(1).optional(),
+  DICE_CLIENT_ID: z.string().min(1).optional(),
+  DICE_CLIENT_SECRET: z.string().min(1).optional(),
+  DICE_RECRUITER_ID: z.string().min(1).optional(),
   DEV_PORTAL_ROLE: z
     .enum(["employee", "recruiter", "recruiting_manager", "growth_manager", "platform_admin"])
     .optional()

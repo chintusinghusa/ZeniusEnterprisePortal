@@ -1,5 +1,6 @@
 import { AccessDenied } from "@/components/access-denied";
 import { SectionCard } from "@/components/cards";
+import { getEmailCalendarHealthSummary } from "@/features/email-calendar/data";
 import {
   connectorRegistry,
   featureRegistry,
@@ -12,10 +13,11 @@ import { getPortalUserContext } from "@/features/rbac/server";
 import { getRecruitingHealthSummary } from "@/features/recruiting/admin";
 
 export default async function IntegrationsPage() {
-  const [userContext, dashboard, recruitingHealth] = await Promise.all([
+  const [userContext, dashboard, recruitingHealth, emailCalendarHealth] = await Promise.all([
     getPortalUserContext(),
     getPlatformAdminDashboardData(),
-    getRecruitingHealthSummary()
+    getRecruitingHealthSummary(),
+    getEmailCalendarHealthSummary()
   ]);
   const accessState = await getFeatureGovernanceState(userContext, "integration-hub");
 
@@ -92,6 +94,22 @@ export default async function IntegrationsPage() {
       </SectionCard>
 
       <SectionCard
+        title="Microsoft 365 posture"
+        description="Email & Calendar now uses the shared Graph connector and reports session-level readiness here too."
+      >
+        <ul>
+          <li>Graph session status: {emailCalendarHealth.status}</li>
+          <li>{emailCalendarHealth.summary}</li>
+          <li>Workspace ready: {emailCalendarHealth.ready ? "Yes" : "No"}</li>
+          <li>Inbox items loaded: {emailCalendarHealth.mailCount}</li>
+          <li>Upcoming agenda items: {emailCalendarHealth.eventCount}</li>
+          <li>
+            Missing prerequisites: {emailCalendarHealth.missing.length > 0 ? emailCalendarHealth.missing.join(", ") : "None"}
+          </li>
+        </ul>
+      </SectionCard>
+
+      <SectionCard
         title="ATS integration posture"
         description="The revised ATS now reports module-specific health back into the shared integration surface."
       >
@@ -101,6 +119,15 @@ export default async function IntegrationsPage() {
           <li>Import/export ready: {recruitingHealth.importExportReady ? "Yes" : "No"}</li>
           <li>Settings configured: {recruitingHealth.settingsConfigured ? "Yes" : "No"}</li>
           <li>Stale board postings: {recruitingHealth.stalePostingCount}</li>
+          <li>Open board issues: {recruitingHealth.unresolvedBoardIssueCount}</li>
+          <li>Queued ATS operations: {recruitingHealth.queuedOperationCount}</li>
+          <li>Failed ATS operations: {recruitingHealth.failedOperationCount}</li>
+          <li>Import issues: {recruitingHealth.unresolvedImportIssueCount}</li>
+          <li>Submission approvals pending: {recruitingHealth.approvalsPendingCount}</li>
+          <li>Submission send failures: {recruitingHealth.sendFailuresCount}</li>
+          <li>Graph delivery ready: {recruitingHealth.graphDeliveryReady ? "Yes" : "No"}</li>
+          <li>Draft persistence available: {recruitingHealth.draftPersistenceAvailable ? "Yes" : "No"}</li>
+          <li>Session configured: {recruitingHealth.sessionConfigured ? "Yes" : "No"}</li>
         </ul>
       </SectionCard>
     </div>

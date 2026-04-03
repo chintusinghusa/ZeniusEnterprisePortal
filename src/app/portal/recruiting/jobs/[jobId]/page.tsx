@@ -3,6 +3,7 @@ import type { Route } from "next";
 
 import { AccessDenied } from "@/components/access-denied";
 import { MetricCard, SectionCard } from "@/components/cards";
+import { RecruitingDraftForm } from "@/components/recruiting-draft-form";
 import { hasSupabaseConfig, hasSupabaseServiceRole } from "@/config/env";
 import { getFeatureGovernanceState } from "@/features/platform/governance";
 import { roleLabels } from "@/features/rbac/permissions";
@@ -103,7 +104,10 @@ export default async function RecruitingJobDetailPage({
           title="Edit requisition"
           description="Job editing and archiving now live in the dedicated requisition route."
         >
-          <form action={updateRecruitingJobAction} className="stack-form">
+          <RecruitingDraftForm
+            action={updateRecruitingJobAction}
+            draftKey={`recruiting:jobs:edit:${job.id}`}
+          >
             <input type="hidden" name="jobId" value={job.id} />
             <input type="hidden" name="returnTo" value={returnTo} />
             <label className="field">
@@ -147,7 +151,7 @@ export default async function RecruitingJobDetailPage({
             <button type="submit" className="button" disabled={!canWrite}>
               {canWrite ? "Update Job" : "Jobs Manage Role + Supabase Service Role Required"}
             </button>
-          </form>
+          </RecruitingDraftForm>
           <form action={archiveRecruitingJobAction} className="stack-form compact-form">
             <input type="hidden" name="jobId" value={job.id} />
             <input type="hidden" name="returnTo" value="/portal/recruiting/jobs" />
